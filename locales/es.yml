@@ -788,13 +788,13 @@ es:
       true: ¿Por qué elegir nuestros planes de capacitación?
       false: ¿Por qué elegir nuestros servicios?
     benefits:
-      true: "¿Qué capacidades se desarrollan con el programa <b>%{name}</b>?"
+      true: "¿Qué capacidades desarrollan nuestros programas?"
       false: "Beneficios de <b>%{name}</b>"
     program:
-      true: "El plan de capacitación <b>%{name}</b> comprende:"
+      true: "Nuestros programas y sus cursos"
       false: "El servicio de <b>%{name}</b> abarca:"
     target:
-      true: ¿A quién está dirigido el plan de capacitación de <b>%{name}</b>?
+      true: ¿A quién están dirigidos nuestros programas?
       false: ¿A quién está dirigido el servicio de <b>%{name}</b>?
     recommended:
       true: Capacitaciones incluidas
