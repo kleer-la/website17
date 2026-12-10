@@ -891,6 +891,8 @@ en:
       next: Next →
       back_to_map: ← Map
       position: "%{position} of %{total}"
+      license: License
+      and: and
   clients:
     title: Our Clients
     subtitle: Some testimonials from clients about our interventions in their companies.

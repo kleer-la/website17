@@ -8,6 +8,13 @@ require 'rack/utils'
 module ConceptLinkHelper
   CONCEPT_LINK_MARK = /\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/
 
+  # The authors in the credits of a card: "Ana, Luis y Eva".
+  def join_names(names)
+    return names.first.to_s if names.size < 2
+
+    "#{names[0..-2].join(', ')} #{t('resources.concepts.and')} #{names.last}"
+  end
+
   def concept_text_html(resource, concept, text, base)
     concept_marks(text) do |plain, slug, label|
       next Rack::Utils.escape_html(plain) if plain

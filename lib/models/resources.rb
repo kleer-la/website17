@@ -110,7 +110,7 @@ class Resource
                 :authors_list, :translators_list, :illustrators_list,
                 :author_trainers, :translator_trainers, :illustrator_trainers,
                 :fb_share, :tw_share, :li_share, :kleer_share_url, :recommended,
-                :created_at, :updated_at, :concepts, :published, :redirect_url,
+                :created_at, :updated_at, :concepts, :published, :redirect_url, :license, :license_url,
                 *LOCALIZED_FIELDS
 
   def initialize(doc, lang)
@@ -126,6 +126,8 @@ class Resource
     # that does not say is taken as published, as it always was.
     @published = doc['published'] != false
     @redirect_url = doc['redirect_url'].to_s.strip.empty? ? nil : doc['redirect_url']
+    @license = doc['license'].to_s.strip.empty? ? nil : doc['license']
+    @license_url = doc['license_url']
 
     init_localized_fields(doc)
     init_urls
@@ -169,6 +171,18 @@ class Resource
 
   def cover
     ImageUrlHelper.replace_s3_with_cdn(@cover)
+  end
+
+  # A Creative Commons code as people write it: CC-BY-SA-4.0 is CC BY-SA 4.0.
+  def license_name
+    @license&.sub(/\ACC-/, 'CC ')&.sub(/-(\d+\.\d+)\z/, ' \\1')
+  end
+
+  # The deed in the language of the page, when Creative Commons has one.
+  def license_link
+    return nil if @license_url.to_s.empty?
+
+    @lang.to_s == 'es' ? "#{@license_url}deed.es" : @license_url
   end
 
   def concepts?

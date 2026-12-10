@@ -307,6 +307,16 @@ p.concepts-title {
   color: var(--sc);
 }
 
+.concepts-credits {
+  color: var(--c-muted);
+  font-size: 12px;
+  margin: 0;
+}
+.concepts-credits a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .concepts-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -204,4 +204,35 @@ describe 'a resource of the concepts format' do
     expect(last_response.status).to eq(301)
     expect(last_response.location).to end_with('/es/recursos/conceptos-de-ia/token')
   end
+
+  # Credits at the foot of each card: the authors, Kleer and the license
+  # (kleer-la/eventer#248).
+  describe 'the credits of a card' do
+    let(:doc) do
+      JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
+          .merge('authors' => [{ 'name' => 'Ana Pérez' }, { 'name' => 'Luis Gómez' }],
+                 'license' => 'CC-BY-SA-4.0', 'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/')
+    end
+
+    it 'names the authors and Kleer, and links the license in the language of the page' do
+      get '/es/recursos/conceptos-de-ia/token'
+
+      credits = html.at_css('.concepts-card .concepts-credits')
+      expect(credits.text).to include('Ana Pérez y Luis Gómez', 'Kleer', 'CC BY-SA 4.0')
+      license = credits.at_css('a[rel="license"]')
+      expect(license['href']).to eq('https://creativecommons.org/licenses/by-sa/4.0/deed.es')
+      expect(license.text).to eq('CC BY-SA 4.0')
+    end
+
+    context 'without authors or license' do
+      let(:doc) { JSON.parse(File.read('./spec/fixtures/resource_concepts.json')) }
+
+      it 'leaves the credits out' do
+        get '/es/recursos/conceptos-de-ia/token'
+
+        expect(last_response.status).to eq(200)
+        expect(html.at_css('.concepts-credits')).to be_nil
+      end
+    end
+  end
 end

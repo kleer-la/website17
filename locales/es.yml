@@ -548,6 +548,8 @@ es:
       next: Siguiente →
       back_to_map: ← Mapa
       position: "%{position} de %{total}"
+      license: Licencia
+      and: y
   clients:
     title: Nuestros Clientes
     subtitle: Testimonios sobre algunas de nuestras intervenciones.

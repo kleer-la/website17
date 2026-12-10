@@ -90,6 +90,11 @@
                 </div>
               </div>
             <% end %>
+            <% unless @resource.authors_list.empty? && @resource.license.nil? %>
+              <p class="concepts-credits">
+                <% unless @resource.authors_list.empty? %><%= h join_names(@resource.authors_list) %> · <% end %>Kleer<% if @resource.license %> · <%= t('resources.concepts.license') %> <a rel="license" href="<%= @resource.license_link %>" target="_blank"><%= h @resource.license_name %></a><% end %>
+              </p>
+            <% end %>
             <nav class="concepts-nav">
               <% if prev_c %>
                 <a class="prev" href="<%= base %>/<%= prev_c.slug %>"><small><%= t('resources.concepts.previous') %></small><%= h prev_c.name %></a>
