@@ -14,6 +14,11 @@ get %r{/(resources|recursos)/preview/([a-z0-9_-]+)} do |base_path, slug|
   resource_page(base_path, slug, preview: true)
 end
 
+# A card of a draft, so the team can read it before publishing (#476).
+get %r{/(resources|recursos)/preview/([a-z0-9_-]+)/([a-z0-9_-]+)} do |base_path, slug, concept_slug|
+  concept_page(base_path, slug, concept_slug, preview: true)
+end
+
 def resources_index(preview = false)
   page = Page.load_from_keventer(session[:locale], 'recursos')
   @meta_tags.set! title: page.seo_title || t('meta_tag.resources.title'),
@@ -38,21 +43,27 @@ end
 # on its own. It exists in the language it was written in; the English cards
 # needn't mirror the Spanish ones, so it declares that one language only.
 get %r{/(resources|recursos)/([a-z0-9_-]+)/([a-z0-9_-]+)} do |base_path, slug, concept_slug|
+  concept_page(base_path, slug, concept_slug)
+end
+
+def concept_page(base_path, slug, concept_slug, preview: false)
   @active_tab_publicamos = 'active'
 
   lang = session[:locale] || 'es'
   partial_url = lang == 'es' ? 'recursos' : 'resources'
 
   @resource = Resource.create_one_keventer(slug, lang)
-  redirect(@resource.redirect_url, 301) if @resource.redirect_url
-  raise ResourceNotFoundError.new(slug) unless @resource.published
+  redirect(@resource.redirect_url, 301) if @resource.redirect_url && !preview
+  raise ResourceNotFoundError.new(slug) unless @resource.published || preview
 
-  redirect to("/#{lang}/#{partial_url}/#{@resource.slug}/#{concept_slug}"), 301 if slug != @resource.slug
+  @meta_tags.set! noindex: true, nofollow: true if preview
+  base = preview ? "/#{lang}/#{partial_url}/preview" : "/#{lang}/#{partial_url}"
+  redirect to("#{base}/#{@resource.slug}/#{concept_slug}"), 301 if slug != @resource.slug
 
   @concept = @resource.concept(concept_slug) if @resource.concepts?
   halt 404 if @concept.nil?
 
-  @concepts_base = "/#{lang}/#{partial_url}/#{@resource.slug}"
+  @concepts_base = "#{base}/#{@resource.slug}"
   # Without the language: the metatags put it in front (#436).
   concept_path = "/#{partial_url}/#{@resource.slug}/#{@concept.slug}"
   RouterHelper.instance.set_alternate_route_with_fallback(base_path, slug, lang, Resource)
@@ -136,7 +147,7 @@ def resource_page(base_path, slug, preview: false)
                   alternate_paths: alternates
 
   @json_ld = resource_json_ld(@resource)
-  @concepts_base = "/#{lang}/#{partial_url}/#{@resource.slug}"
+  @concepts_base = "#{base}/#{@resource.slug}"
 
   @resource.long_description = @markdown_renderer.render(@resource.long_description)
 

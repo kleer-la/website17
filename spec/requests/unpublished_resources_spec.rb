@@ -89,6 +89,23 @@ describe 'an unpublished resource' do
         expect(last_response.body).to match(/<meta name="robots" content="noindex, ?nofollow"/)
       end
 
+      # The map of a draft linked each card to its public URL, a 404 until
+      # publishing: the team could not read a card before it went out (#476).
+      it 'serves the cards of a draft inside the preview, out of the search engines' do
+        allow(Resource).to receive(:create_one_keventer).with(data[:slug], lang)
+                                                        .and_return(resource(published: false, lang: lang))
+        preview = data[:path].sub(%r{/(recursos|resources)/}, '/\1/preview/')
+
+        get preview
+        expect(last_response.body).to include(%(href="#{preview}/una-ficha"))
+        expect(last_response.body).not_to include(%(href="#{data[:path]}/una-ficha"))
+
+        get "#{preview}/una-ficha"
+        expect(last_response.status).to eq(200)
+        expect(last_response.body).to match(/<meta name="robots" content="noindex, ?nofollow"/)
+        expect(last_response.body).to include(%(href="#{preview}"))
+      end
+
       it 'does not hurt a published resource' do
         allow(Resource).to receive(:create_one_keventer).with(data[:slug], lang)
                                                         .and_return(resource(published: true, lang: lang))
