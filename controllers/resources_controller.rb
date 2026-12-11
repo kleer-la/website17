@@ -77,7 +77,8 @@ def concept_page(base_path, slug, concept_slug, preview: false)
                   alternate_paths: { lang.to_sym => concept_path }
 
   @json_ld = concept_json_ld(@resource, @concept)
-  @concept_media = @markdown_renderer.render(@concept.media) unless @concept.media.empty?
+  # Rendered as is, so whatever could run code is taken out (kleer-la/eventer#245).
+  @concept_media = MediaHtmlPolicy.clean(@markdown_renderer.render(@concept.media)) unless @concept.media.empty?
   @resource.long_description = @markdown_renderer.render(@resource.long_description)
   @also_download = @resource.also_download(3)
 

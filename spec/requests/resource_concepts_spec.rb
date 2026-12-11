@@ -235,4 +235,29 @@ describe 'a resource of the concepts format' do
       end
     end
   end
+
+  # Content users load the media now; Keventer refuses what runs code, and the
+  # site takes it out again in case something got through (kleer-la/eventer#245).
+  describe 'the media of a card' do
+    let(:doc) do
+      data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
+      token = data['concepts'].find { |c| c['slug'] == 'token' && c['lang'] == 'es' }
+      token['media'] = '<style>.x{color:red}</style><div class="x" style="display:flex">ok</div>' \
+                       '<svg viewBox="0 0 2 2"><circle r="1"/></svg>' \
+                       '<img src="/a.png" onerror="alert(1)"><script>alert(2)</script><a href="javascript:x()">j</a>'
+      data
+    end
+
+    it 'shows HTML, SVG and CSS, without what runs code' do
+      get '/es/recursos/conceptos-de-ia/token'
+
+      media = html.at_css('.concepts-media')
+      expect(media.at_css('div.x[style]').text).to eq('ok')
+      expect(media.at_css('style').text).to include('.x{color:red}')
+      expect(media.at_css('svg circle')).not_to be_nil
+      expect(media.at_css('script')).to be_nil
+      expect(media.at_css('img')['onerror']).to be_nil
+      expect(media.at_css('a')['href']).to be_nil
+    end
+  end
 end
