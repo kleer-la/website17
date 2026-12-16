@@ -97,28 +97,73 @@ describe 'a resource of the concepts format' do
       expect(html.at_css('.concepts-nav a.next')['href']).to eq('/es/recursos/conceptos-de-ia/agente')
     end
 
-    it 'gives a phone reader the way back to the map and where they are' do
+    # On a phone and on a desktop alike: on a desktop the only way back was
+    # the title over the map, which did not read as a link.
+    it 'gives the reader the way back to the map and where they are' do
       bar = html.at_css('.concepts-topbar')
       expect(bar.at_css('a')['href']).to eq('/es/recursos/conceptos-de-ia')
-      expect(bar.text).to include('← Mapa', '3 de 4')
+      expect(bar.text).to include('← Volver al mapa', '3 de 4')
     end
 
     it 'marks the concept as the one open in the map' do
       expect(html.at_css('.concepts-map a.concepts-item.on')['href']).to eq('/es/recursos/conceptos-de-ia/token')
     end
 
+    # The name is what people search for; the question ran past what results
+    # show and left the name out.
     it 'is its own page for search engines' do
-      expect(html.at_css('title').text).to include('¿Qué es un token? · Conceptos de IA sin jerga')
+      expect(html.at_css('title').text).to include('Token: qué es y cómo usarlo')
       expect(html.at_css('meta[name="description"]')['content']).to eq('La unidad en que el modelo lee y escribe.')
       expect(html.at_css('link[rel="canonical"]')['href'])
         .to eq('https://www.kleer.la/es/recursos/conceptos-de-ia/token')
     end
 
-    it 'escapes quotes in its title' do
-      get '/es/recursos/conceptos-de-ia/modelo'
+    context 'with quotes in its name' do
+      let(:doc) do
+        data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
+        data['concepts'].find { |c| c['slug'] == 'modelo' }['name'] = 'El "modelo"'
+        data
+      end
 
-      expect(html.at_css('meta[property="og:title"]')['content'])
-        .to eq('¿Qué es exactamente "la IA"? · Conceptos de IA sin jerga')
+      it 'escapes them in its title' do
+        get '/es/recursos/conceptos-de-ia/modelo'
+
+        expect(html.at_css('meta[property="og:title"]')['content'])
+          .to eq('El "modelo": qué es y cómo usarlo')
+      end
+    end
+
+    # Search results show about 160 characters; a description cut mid-word
+    # ("las soluciones camb...") read as broken.
+    context 'with a definition longer than a search result shows' do
+      let(:first_sentence) { 'Marco para entender el progreso que una persona quiere lograr en una situación concreta.' }
+      let(:definition) { "#{first_sentence} Un job no es una tarea: las tareas y las soluciones cambian, el job permanece en el tiempo." }
+      let(:doc) do
+        data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
+        data['concepts'].find { |c| c['slug'] == 'token' }['definition'] = definition
+        data
+      end
+
+      it 'ends its description at the last whole sentence that fits' do
+        expect(html.at_css('meta[name="description"]')['content']).to eq(first_sentence)
+      end
+
+      it 'keeps the whole definition for its defined term' do
+        expect(json_ld_of_type('DefinedTerm')['description']).to eq(definition)
+      end
+
+      context 'when its first sentence alone does not fit' do
+        let(:definition) { "Una sola oración que sigue #{'y sigue ' * 25}hasta terminar." }
+
+        it 'ends its description at the last whole word' do
+          description = html.at_css('meta[name="description"]')['content']
+          cut = description.delete_suffix('…')
+          expect(description.length).to be <= 160
+          expect(description).to end_with('…')
+          expect(definition).to start_with(cut)
+          expect(definition[cut.length]).to eq(' ')
+        end
+      end
     end
 
     it 'describes itself as a defined term of the set' do
