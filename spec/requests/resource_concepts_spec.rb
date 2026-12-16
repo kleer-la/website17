@@ -35,8 +35,9 @@ describe 'a resource of the concepts format' do
     it 'shows the map: every concept a real link to its page, grouped by stage' do
       expect(last_response.status).to eq(200)
       stages = html.css('.concepts-map .concepts-stage')
-      expect(stages.map { |s| s.at_css('h2').text.strip }).to eq(['1Cómo se fabrica', '2Qué pasa cuando le escribís',
-                                                                  '3Cómo se pone a trabajar'])
+      # The number and the name read apart ("1. Cómo se fabrica", not "1Cómo…").
+      expect(stages.map { |s| s.at_css('h2').text.strip })
+        .to eq(['1. Cómo se fabrica', '2. Qué pasa cuando le escribís', '3. Cómo se pone a trabajar'])
       links = html.css('.concepts-map a.concepts-item').map { |a| a['href'] }
       expect(links).to eq(%w[/es/recursos/conceptos-de-ia/datos /es/recursos/conceptos-de-ia/modelo
                              /es/recursos/conceptos-de-ia/token /es/recursos/conceptos-de-ia/agente])
@@ -105,6 +106,14 @@ describe 'a resource of the concepts format' do
       expect(bar.text).to include('← Volver al mapa', '3 de 4')
     end
 
+    # The map is the way around, not part of the card: its stages are not
+    # headings, so the card's outline starts at its own h1.
+    it 'leaves the stages of the map out of its outline' do
+      expect(html.css('.concepts-mappane h1, .concepts-mappane h2, .concepts-mappane h3')).to be_empty
+      expect(html.css('.concepts-map .concepts-stage-title').map { _1.text.strip })
+        .to eq(['1. Cómo se fabrica', '2. Qué pasa cuando le escribís', '3. Cómo se pone a trabajar'])
+    end
+
     it 'marks the concept as the one open in the map' do
       expect(html.at_css('.concepts-map a.concepts-item.on')['href']).to eq('/es/recursos/conceptos-de-ia/token')
     end
@@ -136,8 +145,12 @@ describe 'a resource of the concepts format' do
     # Search results show about 160 characters; a description cut mid-word
     # ("las soluciones camb...") read as broken.
     context 'with a definition longer than a search result shows' do
-      let(:first_sentence) { 'Marco para entender el progreso que una persona quiere lograr en una situación concreta.' }
-      let(:definition) { "#{first_sentence} Un job no es una tarea: las tareas y las soluciones cambian, el job permanece en el tiempo." }
+      let(:first_sentence) do
+        'Marco para entender el progreso que una persona quiere lograr en una situación concreta.'
+      end
+      let(:definition) do
+        "#{first_sentence} Un job no es una tarea: las tareas y las soluciones cambian, el job permanece en el tiempo."
+      end
       let(:doc) do
         data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
         data['concepts'].find { |c| c['slug'] == 'token' }['definition'] = definition
