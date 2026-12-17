@@ -815,8 +815,9 @@
   justify-content: space-around;
   justify-items: center;
 }
-/* The name is an h3 under the authors' h2 (#467, #468), styled as the h6 it
-   was. Two classes outrank the h3 rules of the pages that hold the card. */
+/* The author's name, styled as the h6 it once was (#467, #468). It is a p
+   since kleer-marketing#179: a name is not a section. Two classes outrank the
+   p rules of the pages that hold the card. */
 .course-trainers__individual-container .trainer-card__name {
   font-family: "degular-text", sans-serif;
   font-weight: 700;

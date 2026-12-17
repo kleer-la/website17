@@ -194,4 +194,35 @@ describe HeadingOutline do
       expect(rules(page)).not_to include :nested
     end
   end
+
+  describe 'no repeated headings' do
+    # Recommended content: a grid for desktop and a carousel for phones, one of
+    # them hidden by CSS, so every card title was in the page twice (kleer-marketing#179).
+    let(:recommended_twice) do
+      <<~HTML
+        #{hero}
+        <section><h2>Contenido recomendado</h2>
+          <div class="d-none d-md-block"><h3>Taller de Product Management</h3><h3>Taller de Product Discovery</h3></div>
+          <div class="d-block d-md-none"><h3>Taller de Product Management</h3><h3>Taller de Product Discovery</h3></div>
+        </section>
+      HTML
+    end
+
+    it 'reports each later copy of a heading' do
+      repeats = problems(recommended_twice).select { _1.rule == :repeated }
+
+      expect(repeats.map { _1.heading.text }).to eq ['Taller de Product Management', 'Taller de Product Discovery']
+      expect(repeats.first.to_s).to include 'h3', 'more than once'
+    end
+
+    it 'accepts the list rendered once' do
+      once = recommended_twice.sub(%r{<div class="d-block d-md-none">.*?</div>}m, '')
+
+      expect(problems(once)).to be_empty
+    end
+
+    it 'accepts the same text at different levels' do
+      expect(problems("#{hero}<section><h2>Recursos</h2><h3>Recursos</h3></section>")).to be_empty
+    end
+  end
 end

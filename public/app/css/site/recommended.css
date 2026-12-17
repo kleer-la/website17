@@ -138,3 +138,25 @@
   padding-top: 12px;
   text-align: center;
 }
+/* A list of cards rendered once for every width (kleer-marketing#179): the
+   Bootstrap grid from md up, a row that scrolls sideways below it, where the
+   next card peeks in to show there is more. */
+@media (max-width: 767.98px) {
+  .card-scroller {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    /* Room for the cards' shadow, which the scroll box would otherwise clip. */
+    padding-top: 0.5rem;
+    padding-bottom: 2rem;
+  }
+  .card-scroller > * {
+    scroll-snap-align: center;
+  }
+  .card-scroller .recommended-card,
+  .card-scroller .course-card {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

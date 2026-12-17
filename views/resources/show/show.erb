@@ -95,8 +95,11 @@
     </div>
   <% end %>
  <div class="row">
+  <%# A concept's own page credits the authors at the foot of its card, so they
+      are not repeated here; the map keeps them (kleer-marketing#179). %>
   <% trainers = @resource.trainers_with_role
-     unless trainers&.empty? %>
+     credited_on_card = @concept && !@resource.authors_list.empty?
+     unless credited_on_card || trainers&.empty? %>
     <h2><%= t("blog.landing.authors")%></h2>
     <div class="landing-blog-authors__container">
         <%trainers.each do |trainer| %>
