@@ -26,9 +26,13 @@
         <p class="concepts-howto"><%= t('resources.concepts.howto') %></p>
       </div>
       <nav class="concepts-map" aria-label="<%= t('resources.concepts.map_label') %>">
+        <%# On the map page the stages are its sections. On a card the map is the
+            way around, not part of the card: as headings they came before the
+            card's h1 and gave its outline six sections that are not its own. %>
+        <% stage_tag = concept ? 'p' : 'h2' %>
         <% stages.each do |stage| %>
           <section class="concepts-stage <%= stage_class.call(stage) %>">
-            <h2><span class="n"><%= stage.number %></span><%= h stage.name %></h2>
+            <<%= stage_tag %> class="concepts-stage-title"><span class="n"><%= stage.number %></span><span class="visually-hidden">. </span><%= h stage.name %></<%= stage_tag %>>
             <% stage.concepts.each do |c| %>
               <% current = concept && c.slug == concept.slug %>
               <a class="concepts-item<%= ' on' if current %>" href="<%= base %>/<%= c.slug %>"<%= ' aria-current="page"' if current %>>

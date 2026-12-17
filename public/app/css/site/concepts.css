@@ -3,8 +3,9 @@
 /* Resources of the "concepts" format: a map of stages and one card per */
 /* concept (views/resources/show/concepts.erb). No JavaScript: */
 /* - phone: the resource URL shows the map; a concept URL shows only its card, */
-/* with a sticky "← Mapa" bar. */
-/* - desktop: map on the left (sticky), card or welcome on the right. */
+/* with a sticky "← Volver al mapa" bar. */
+/* - desktop: map on the left (sticky), card or welcome on the right; the */
+/* same bar sits above the card, so the way back is a visible button. */
 /* Stage colors cycle through the four Kleer colors (.concepts-s1..s4), set as */
 /* --sc (text/border) and --sb (soft background) on the element. */
 /* The .demo/.toks/.bar/.legend rules style the visuals authored in a concept's */
@@ -94,8 +95,15 @@
   margin: 0 0 8px;
   color: var(--c-fg);
 }
-.concepts-title a:hover {
+/* On a card the title is the link back to the map: it has to read as one, */
+/* not as body text (a later site rule set links to normal weight). */
+.concepts .concepts-title a {
+  font-weight: 700;
+  color: var(--c-fg);
+}
+.concepts .concepts-title a:hover {
   color: var(--c-accent);
+  text-decoration: underline;
 }
 
 p.concepts-title {
@@ -136,7 +144,7 @@ p.concepts-title {
   flex-direction: column;
   gap: 4px;
 }
-.concepts-stage h2 {
+.concepts-stage-title {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -148,7 +156,7 @@ p.concepts-title {
   gap: 8px;
   align-items: center;
 }
-.concepts-stage h2 .n {
+.concepts-stage-title .n {
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
@@ -206,7 +214,26 @@ p.concepts-title {
 }
 
 .concepts-topbar {
-  display: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.concepts-topbar .back {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 700;
+}
+.concepts-topbar .back:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+.concepts-topbar .pos {
+  font-size: 14px;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .concepts-card {
@@ -483,7 +510,6 @@ p.concepts-title {
     display: none;
   }
   .concepts-topbar {
-    display: flex;
     position: sticky;
     top: var(--c-top);
     z-index: 2;
@@ -491,21 +517,6 @@ p.concepts-title {
     margin: -12px -16px 0;
     padding: 10px 16px;
     border-bottom: 1px solid var(--c-line);
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .concepts-topbar .back {
-    background: var(--c-surface);
-    border: 1px solid var(--c-line);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-weight: 700;
-  }
-  .concepts-topbar .pos {
-    font-size: 14px;
-    color: var(--c-muted);
-    font-variant-numeric: tabular-nums;
   }
   .concepts-pane {
     gap: 14px;

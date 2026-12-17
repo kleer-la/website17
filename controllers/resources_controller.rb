@@ -68,8 +68,9 @@ def concept_page(base_path, slug, concept_slug, preview: false)
   concept_path = "/#{partial_url}/#{@resource.slug}/#{@concept.slug}"
   RouterHelper.instance.set_alternate_route_with_fallback(base_path, slug, lang, Resource)
 
-  question = @concept.question.to_s.empty? ? @concept.name : @concept.question
-  @meta_tags.set! title: "#{question} · #{@resource.title}",
+  # The name is what people search for ("jobs to be done", "OKRs"); the
+  # question alone left it out of the title and ran past what results show.
+  @meta_tags.set! title: t('resources.concepts.seo_title', name: @concept.name),
                   description: concept_description(@resource, @concept),
                   canonical: "#{t('meta_tag.resources.canonical')}/#{@resource.slug}/#{@concept.slug}",
                   image: @resource.cover,
@@ -87,9 +88,22 @@ rescue ResourceNotFoundError
   halt 404
 end
 
+# The definition, whole when it fits. When it does not, it ends at the last
+# sentence that fits, so search results do not cut a word in half; a first
+# sentence that runs past the limit ends at the last whole word.
+CONCEPT_DESCRIPTION_MAX = 160
+CONCEPT_DESCRIPTION_MIN_SENTENCE = 60
+
 def concept_description(resource, concept)
   text = concept_plain_text(resource, concept.definition)
-  text.length > 160 ? "#{text[0..156]}..." : text
+  return text if text.length <= CONCEPT_DESCRIPTION_MAX
+
+  fits = text[0, CONCEPT_DESCRIPTION_MAX]
+  sentence_end = fits.rindex(/[.!?](?=\s|\z)/)
+  return fits[0..sentence_end] if sentence_end && sentence_end >= CONCEPT_DESCRIPTION_MIN_SENTENCE
+
+  words = text[0, CONCEPT_DESCRIPTION_MAX - 1]
+  "#{words[0, words.rindex(' ') || words.length].rstrip.sub(/[,;:]\z/, '')}…"
 end
 
 # get '/recursos/:slug' do |slug|
