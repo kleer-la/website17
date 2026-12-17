@@ -24,6 +24,7 @@ class HeadingOutline
       when :empty then "#{heading} has no text"
       when :nested then "#{heading} is inside the block headed by #{related} but does not rank below it"
       when :adopted then "#{heading} becomes a child of #{related} without being inside its block"
+      when :repeated then "#{heading} appears more than once at that level"
       end
     end
   end
@@ -35,7 +36,7 @@ class HeadingOutline
   end
 
   def problems
-    main_heading + skipped_levels + empty + nested + adopted
+    main_heading + skipped_levels + empty + nested + adopted + repeated
   end
 
   private
@@ -119,6 +120,23 @@ class HeadingOutline
 
   def rival_inside?(heading, element)
     @headings.any? { _1.node != heading.node && _1.level <= heading.level && inside?(_1, element) }
+  end
+
+  # The same heading twice at the same level, as when a list is rendered once
+  # per screen size and CSS hides one copy: search engines and screen readers
+  # still get both (kleer-marketing#179). Each later copy is reported.
+  def repeated
+    seen = {}
+    @headings.each_with_object([]) do |heading, found|
+      next if heading.text.empty?
+
+      key = [heading.level, heading.text.downcase]
+      if seen.key?(key)
+        found << Problem.new(:repeated, heading, seen[key])
+      else
+        seen[key] = heading
+      end
+    end
   end
 
   def sectioning_ancestors(heading)

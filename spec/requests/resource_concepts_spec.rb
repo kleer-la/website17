@@ -224,6 +224,17 @@ describe 'a resource of the concepts format' do
       expect(license.text).to eq('CC BY-SA 4.0')
     end
 
+    # The card already names them, so its page leaves out the authors section
+    # below it; the map, which has no credits line, keeps it (kleer-marketing#179).
+    it 'is the only place a card page names the authors' do
+      get '/es/recursos/conceptos-de-ia/token'
+      expect(html.css('.landing-blog-authors__container')).to be_empty
+
+      get '/es/recursos/conceptos-de-ia'
+      expect(html.css('.landing-blog-authors__container .trainer-card__name').map { |n| n.text.strip })
+        .to eq(['Ana Pérez', 'Luis Gómez'])
+    end
+
     context 'without authors or license' do
       let(:doc) { JSON.parse(File.read('./spec/fixtures/resource_concepts.json')) }
 

@@ -144,12 +144,20 @@ describe 'the heading outline of the main pages' do
       expect(toc.at_css("##{toc['aria-labelledby']}").text).to eq 'Tabla de contenido'
     end
 
+    # The recommended cards come once for every screen size, and the author's
+    # name is not a section of its own (kleer-marketing#179).
     it 'resource' do
+      recommended = [{ 'type' => 'article', 'title' => 'Guía de Product Discovery', 'slug' => 'guia', 'lang' => 'es' },
+                     { 'type' => 'resource', 'title' => 'Mapa de producto', 'slug' => 'mapa', 'lang' => 'es' }]
       doc = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
-                .merge('slug' => 'cartas', 'format' => 'card', 'concepts' => [], 'authors' => [author])
+                .merge('slug' => 'cartas', 'format' => 'card', 'concepts' => [], 'authors' => [author],
+                       'recommended' => recommended)
       allow(Resource).to receive(:create_one_keventer).and_return(Resource.new(doc, 'es'))
 
       expect_sound_outline('/es/recursos/cartas')
+      page = Nokogiri::HTML5(last_response.body)
+      expect(page.css('#recommendedContent h3').map(&:text)).to eq ['Guía de Product Discovery', 'Mapa de producto']
+      expect(page.at_css('.trainer-card__name').name).to eq 'p'
     end
   end
 
@@ -212,7 +220,7 @@ describe 'the heading outline of the main pages' do
   # The search results line is a status, not the title of the list (#466).
   it 'resources' do
     doc = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
-    resources = Resource.load_list([doc, doc.merge('slug' => 'otro')])
+    resources = Resource.load_list([doc, doc.merge('slug' => 'otro', 'title_es' => 'Otro recurso')])
     allow(Resource).to receive(:create_list_keventer).and_return(resources)
 
     expect_sound_outline('/es/recursos')
