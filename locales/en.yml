@@ -879,8 +879,8 @@ en:
       howto: Tap the question you had to read its card.
       welcome_eyebrow: How to use it
       welcome_title: Pick a question from the map
-      welcome_text: "Each concept has a one-minute card: what it is, an image to remember it by, the most common misunderstanding and what changes in practice."
-      welcome_text_2: Jump between related concepts or read them all in order, from the first stage to the last.
+      welcome_text: Each card answers one of the questions on the map and takes a minute to read.
+      welcome_text_2: Jump between related cards or read them all in order, from the first stage to the last.
       start: Start at the beginning
       stage: Stage %{number}
       analogy: An image to remember it

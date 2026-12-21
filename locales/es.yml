@@ -536,8 +536,8 @@ es:
       howto: Toca la pregunta que te hiciste para leer la ficha.
       welcome_eyebrow: Cómo se usa
       welcome_title: Elige una pregunta del mapa
-      welcome_text: "Cada concepto tiene una ficha de un minuto: qué es, una imagen para recordarlo, el malentendido más común y qué cambia en la práctica."
-      welcome_text_2: Puedes saltar entre conceptos relacionados o leer todo en orden, de la primera etapa a la última.
+      welcome_text: Cada ficha responde una de las preguntas del mapa y se lee en un minuto.
+      welcome_text_2: Puedes saltar entre fichas relacionadas o leerlas todas en orden, de la primera etapa a la última.
       start: Empezar por el principio
       stage: Etapa %{number}
       analogy: Una imagen para recordarlo

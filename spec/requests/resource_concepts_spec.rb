@@ -49,6 +49,16 @@ describe 'a resource of the concepts format' do
       expect(welcome.at_css('a')['href']).to eq('/es/recursos/conceptos-de-ia/datos')
     end
 
+    # The welcome is the same for every deck, so it says how to move around the
+    # map, not what each card holds: an image to remember it by is in every
+    # card of one deck and in few of another. What a deck holds goes in its
+    # intro (the resource's long description).
+    it 'says how to move around the map, without promising what each card holds' do
+      welcome = html.at_css('.concepts-welcome').text
+      expect(welcome).to include('fichas relacionadas', 'en orden')
+      expect(welcome).not_to include('una imagen para recordarlo')
+    end
+
     it 'tells a phone reader to tap a question' do
       expect(html.at_css('.concepts-howto').text).to include('Toca la pregunta')
     end
