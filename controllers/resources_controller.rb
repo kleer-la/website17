@@ -68,9 +68,7 @@ def concept_page(base_path, slug, concept_slug, preview: false)
   concept_path = "/#{partial_url}/#{@resource.slug}/#{@concept.slug}"
   RouterHelper.instance.set_alternate_route_with_fallback(base_path, slug, lang, Resource)
 
-  # The name is what people search for ("jobs to be done", "OKRs"); the
-  # question alone left it out of the title and ran past what results show.
-  @meta_tags.set! title: t('resources.concepts.seo_title', name: @concept.name),
+  @meta_tags.set! title: concept_title(@concept),
                   description: concept_description(@resource, @concept),
                   canonical: "#{t('meta_tag.resources.canonical')}/#{@resource.slug}/#{@concept.slug}",
                   image: @resource.cover,
@@ -88,13 +86,23 @@ rescue ResourceNotFoundError
   halt 404
 end
 
-# The definition, whole when it fits. When it does not, it ends at the last
-# sentence that fits, so search results do not cut a word in half; a first
-# sentence that runs past the limit ends at the last whole word.
+# A card's own SEO title, set in Keventer, comes first: each resource is its
+# own kind of deck. Without it, the name, which is what people search for
+# ("jobs to be done", "OKRs").
+def concept_title(concept)
+  concept.seo_title.empty? ? t('resources.concepts.seo_title', name: concept.name) : concept.seo_title
+end
+
+# A card's own SEO description comes first. Without it, the definition, whole
+# when it fits. When it does not, it ends at the last sentence that fits, so
+# search results do not cut a word in half; a first sentence that runs past
+# the limit ends at the last whole word.
 CONCEPT_DESCRIPTION_MAX = 160
 CONCEPT_DESCRIPTION_MIN_SENTENCE = 60
 
 def concept_description(resource, concept)
+  return concept.seo_description unless concept.seo_description.empty?
+
   text = concept_plain_text(resource, concept.definition)
   return text if text.length <= CONCEPT_DESCRIPTION_MAX
 

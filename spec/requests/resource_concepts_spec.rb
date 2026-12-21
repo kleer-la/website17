@@ -127,6 +127,30 @@ describe 'a resource of the concepts format' do
         .to eq('https://www.kleer.la/es/recursos/conceptos-de-ia/token')
     end
 
+    # Each resource is its own kind of deck: what fits a glossary ("qué es y
+    # cómo usarlo") may not fit another, so a card can say its own.
+    context 'with its own SEO title and description' do
+      let(:doc) do
+        data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
+        token = data['concepts'].find { |c| c['slug'] == 'token' }
+        token['seo_title'] = 'Qué es un token en IA'
+        token['seo_description'] = 'Por qué los modelos cuentan en tokens y no en palabras.'
+        data
+      end
+
+      it 'uses them instead of the ones built from the name and the definition' do
+        expect(html.at_css('title').text).to include('Qué es un token en IA')
+        expect(html.at_css('title').text).not_to include('qué es y cómo usarlo')
+        expect(html.at_css('meta[property="og:title"]')['content']).to eq('Qué es un token en IA')
+        expect(html.at_css('meta[name="description"]')['content'])
+          .to eq('Por qué los modelos cuentan en tokens y no en palabras.')
+      end
+
+      it 'keeps the definition for its defined term' do
+        expect(json_ld_of_type('DefinedTerm')['description']).to eq('La unidad en que el modelo lee y escribe.')
+      end
+    end
+
     context 'with quotes in its name' do
       let(:doc) do
         data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))

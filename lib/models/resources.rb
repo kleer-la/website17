@@ -9,7 +9,7 @@ require './lib/image_url_helper'
 # from the listing, only slug, lang and updated_at.
 class Concept
   FIELDS = %w[slug lang name question stage definition analogy misconception correction practice media
-              updated_at].freeze
+              seo_title seo_description updated_at].freeze
   attr_reader(*FIELDS, :position, :related_slugs)
 
   def initialize(doc)
