@@ -76,7 +76,7 @@ GEM
       term-ansicolor (>= 1.11)
       thor (>= 1.5)
       tins (>= 1.54)
-    crass (1.0.8)
+    crass (1.0.10)
     csv (3.3.6)
     cucumber (11.1.1)
       base64 (~> 0.2)
