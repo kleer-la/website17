@@ -5,8 +5,9 @@
 #
 # The result is recorded in two places: a file on this machine, and the
 # perf/qa commit status on GitHub (bin/perf-status), which a production deploy
-# from any machine can read. GitHub needs GITHUB_TOKEN in website.env; without
-# it, or if GitHub cannot be reached, only this machine knows.
+# from any machine can read. GitHub needs GITHUB_TOKEN in the credentials
+# (bin/deploy passes it); without it, or if GitHub cannot be reached, only this
+# machine knows.
 set -euo pipefail
 
 [ "${KAMAL_DESTINATION:-}" = "qa" ] || exit 0

@@ -63,19 +63,14 @@ docker exec devcontainer-website17-1 bash -lc 'cd /app && bundle exec rake "perf
 ```
 
 ### Deployment
-`bin/deploy` wraps `bundle exec kamal` (it loads `website.env`), so it runs in the container too. Kamal builds from a git clone at HEAD: **commit first**, because uncommitted changes never ship and an unchanged SHA silently reuses the previous image.
+`bin/deploy` runs on the **host**, not in the devcontainer (which mounts only the repo: no Docker socket, no `~/.ssh`). It runs Kamal in its official image (the version in `Gemfile.lock`) as the host user, with the repo, the Docker socket and `~/.ssh` mounted. Secrets live in the `env:` section of the encrypted `config/credentials.yml.enc`; `.kamal/secrets-common` reads them with `bin/secret NAME`, which needs `config/master.key` (not in git; edit them in the devcontainer with `EDITOR=vi bin/secret --edit`). Kamal builds from a git clone at HEAD: **commit first**, because uncommitted changes never ship and an unchanged SHA silently reuses the previous image.
 ```bash
-# Deploy to QA (qa.kleer.la); check it before production
-docker exec devcontainer-website17-1 bash -lc 'cd /app && bin/deploy deploy -d qa'
-
-# Deploy to production (www.kleer.la)
-docker exec devcontainer-website17-1 bash -lc 'cd /app && bin/deploy deploy'
-
-# Which commit is running (drop -d qa for production)
-docker exec devcontainer-website17-1 bash -lc 'cd /app && bin/deploy app version -d qa'
+bin/deploy deploy -d qa       # QA (qa.kleer.la); check it before production
+bin/deploy deploy             # production (www.kleer.la)
+bin/deploy app version -d qa  # which commit is running (drop -d qa for production)
 ```
 
-Kamal hooks (`.kamal/hooks`, tested in `spec/kamal_hooks_spec.rb`) tie the two deploys to the performance specs. After a QA deploy, `post-deploy` runs `rake perf` with one run per page against QA, with production as the baseline. That adds ~3 minutes, and the log stays in `tmp/perf/qa-<sha>.log`. If the specs pass, it records the commit in `tmp/perf/passed/` and as a `perf/qa` success status on the commit in GitHub (`bin/perf-status`); if they fail, it sets that status to failure. Before a production deploy, `pre-deploy` refuses any commit that isn't recorded locally or doesn't have a `perf/qa` success on GitHub, so production only gets exactly what passed in QA, whichever machine deployed it there. GitHub needs `GITHUB_TOKEN` in `website.env` (a token that can read and write commit statuses on this repo); without it, or if GitHub can't be reached, only the local record counts. In an emergency, `SKIP_PERF=1 bin/deploy deploy` skips the check.
+Kamal hooks (`.kamal/hooks`, tested in `spec/kamal_hooks_spec.rb`) tie the two deploys to the performance specs. After a QA deploy, `post-deploy` runs `rake perf` with one run per page against QA, with production as the baseline. That adds ~3 minutes, and the log stays in `tmp/perf/qa-<sha>.log`. If the specs pass, it records the commit in `tmp/perf/passed/` and as a `perf/qa` success status on the commit in GitHub (`bin/perf-status`); if they fail, it sets that status to failure. Before a production deploy, `pre-deploy` refuses any commit that isn't recorded locally or doesn't have a `perf/qa` success on GitHub, so production only gets exactly what passed in QA, whichever machine deployed it there. The specs run in the devcontainer (`docker exec`, from `bin/deploy`'s `PERF_COMMAND`), so it must be running. GitHub needs `GITHUB_TOKEN` in the credentials (a token that can read and write commit statuses on this repo); without it, or if GitHub can't be reached, only the local record counts. In an emergency, `SKIP_PERF=1 bin/deploy deploy` skips the check.
 
 ### Styles
 Plain CSS, no build step (website17#464). The site-wide files live in `public/app/css/site/`; the app serves them joined as one stylesheet, `/app/css/site.css`, in the order of `SiteStylesheet::FILES` (`lib/site_stylesheet.rb`), so the browser makes one request. Later files win, so a new file goes where its rules should take precedence. The palette is custom properties in `site/tokens.css` (`var(--primary-blue)`). Page-specific files (`services-v2.css`, `podcasts.css`…) are linked from their views. Images in `url()` go from the site root (`/app/img/…`), not relative to the stylesheet. Edit the CSS and reload; there is nothing to compile.

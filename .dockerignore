@@ -13,3 +13,6 @@ log
 *.env.*
 .dockerignore
 docker-compose.yml
+
+# Decrypts the credentials; the server gets its secrets from Kamal
+/config/master.key

@@ -7,10 +7,7 @@ ARG USER_GID=1000
 RUN addgroup --gid $USER_GID $USER_NAME && \
     adduser --disabled-password --gecos '' --uid $USER_UID --gid $USER_GID $USER_NAME
 
-# Install Docker CLI + buildx (for Kamal deployments)
-RUN curl -fsSL https://get.docker.com | sh && \
-    groupadd -g 999 docker || true && \
-    usermod -aG docker $USER_NAME
+# No Docker: deploys run from the host (bin/deploy).
 
 # Install system dependencies for curb gem
 RUN apt-get update -qq && \

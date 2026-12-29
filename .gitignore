@@ -34,3 +34,6 @@ website.env
 
 crawler_results_*.txt
 certs/*
+
+# Decrypts config/credentials.yml.enc; never in git
+/config/master.key

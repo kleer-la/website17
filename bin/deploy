@@ -1,32 +1,55 @@
 #!/usr/bin/env bash
-# One-command Kamal deploy from the devcontainer.
+# Kamal from the host, in its official image: the host has no Ruby, and the
+# devcontainer has no Docker or SSH keys (so a process in it cannot become
+# root on the host or read the keys).
 #
-# Why this wrapper exists: VS Code's Dev Containers extension injects a
-# "credsStore": "dev-containers-<id>" entry into ~/.docker/config.json. That
-# helper only works inside the VS Code terminal; in any other non-interactive
-# shell (docker exec, CI, SSH) `docker login` fails with exit status 255,
-# breaking `kamal deploy`. It is re-added on every rebuild/re-attach, so we
-# strip it here, right before each deploy.
-#
-# Usage:
+# Usage, from the host:
 #   bin/deploy deploy            # build + deploy to PROD
 #   bin/deploy deploy -d qa      # build + deploy to QA
 #   bin/deploy app logs -f       # any other kamal subcommand works too
+#
+# The image is the Kamal of Gemfile.lock. Secrets are resolved inside it by
+# bin/secret, from config/credentials.yml.enc: it needs config/master.key.
+#
+# The QA deploy's post-deploy hook runs the performance specs (Lighthouse,
+# with Chrome) in the devcontainer, which has them: PERF_COMMAND below. It
+# must be running (docker start devcontainer-website17-1).
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# 1. Load deploy env (registry password, SERVER_IP, secrets inputs, …)
-if [ -f website.env ]; then
-  set -a; . ./website.env; set +a
+if [ -f /.dockerenv ] || ! command -v docker >/dev/null; then
+  echo "Run bin/deploy from the host: the devcontainer has no Docker" >&2
+  exit 1
+fi
+if [ ! -f config/master.key ]; then
+  echo "config/master.key is missing: ask for it, deploys need it to read the secrets" >&2
+  exit 1
 fi
 
-# 2. Strip the devcontainer credsStore so `docker login` can store creds
-cfg="${HOME}/.docker/config.json"
-if [ -f "$cfg" ] && grep -q '"credsStore"' "$cfg"; then
-  python3 -c "import json,sys; p='$cfg'; d=json.load(open(p)); d.pop('credsStore', None); json.dump(d, open(p,'w'), indent=2)"
-  echo "→ removed devcontainer credsStore from $cfg"
-fi
+version=$(sed -n 's/^    kamal (\(.*\))$/\1/p' Gemfile.lock)
+# Only the remote builder's state is kept between runs; docker login's token
+# stays in the container and goes with it.
+buildx="$HOME/.cache/kamal-docker/$(basename "$PWD")/buildx"
+mkdir -p "$buildx"
+tty=()
+[ -t 0 ] && [ -t 1 ] && tty=(-it)
+perf_command=${PERF_COMMAND:-"docker exec devcontainer-website17-1 bash -lc 'cd /app && PERF_RUNS=1 bundle exec rake \"perf[https://qa.kleer.la,https://www.kleer.la]\"'"}
 
-# 3. Deploy
-exec bundle exec kamal "$@"
+# As the host user (files it writes in the repo stay theirs), in the group
+# that owns the Docker socket. config/deploy.yml names the server through
+# SERVER_IP; the hooks ask GitHub with GITHUB_TOKEN, when the credentials
+# have one.
+exec docker run --rm "${tty[@]}" \
+  --user "$(id -u):$(id -g)" --group-add "$(stat -c %g /var/run/docker.sock)" \
+  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -e HOME="$HOME" -v "$HOME/.ssh:$HOME/.ssh:ro" \
+  -e DOCKER_CONFIG=/tmp/docker --tmpfs "/tmp/docker:uid=$(id -u),gid=$(id -g)" \
+  -v "$buildx:/tmp/docker/buildx" \
+  -v "$PWD:/workdir" -w /workdir \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e PERF_COMMAND="$perf_command" -e SKIP_PERF="${SKIP_PERF:-}" \
+  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workdir \
+  --entrypoint sh "ghcr.io/basecamp/kamal:v$version" \
+  -c 'SERVER_IP=$(bin/secret SERVER_IP) && GITHUB_TOKEN=$(bin/secret GITHUB_TOKEN) &&
+      export SERVER_IP GITHUB_TOKEN && exec kamal "$@"' kamal "$@"

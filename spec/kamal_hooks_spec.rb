@@ -143,7 +143,7 @@ describe 'Kamal hooks' do
         ok, err = hook('pre-deploy', 'KAMAL_DESTINATION' => '', 'KAMAL_VERSION' => 'abc123')
 
         expect(ok).to be false
-        expect(err).to include 'GITHUB_TOKEN'
+        expect(err).to include 'GITHUB_TOKEN', 'credentials'
       end
     end
   end

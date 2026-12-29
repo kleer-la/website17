@@ -94,8 +94,9 @@ Dominios autorizados en la clave (consola de admin): www.kleer.la, kleer.la,
 www.kleer.es, latelier.kleer.la (prod) y qa.kleer.la, qa.latelier.kleer.la (qa).
 
 Las claves se entregan como secretos de Kamal (`RECAPTCHA_SITE_KEY` /
-`RECAPTCHA_SECRET_KEY` en `website.env`, gitignored). Rotar la clave solo
-requiere actualizar `website.env` y redeployar (`bin/deploy deploy` y
+`RECAPTCHA_SECRET_KEY` en la sección `env:` de `config/credentials.yml.enc`,
+que se edita con `bin/secret --edit` y necesita `config/master.key`). Rotar
+la clave solo requiere cambiarla ahí y redeployar (`bin/deploy deploy` y
 `bin/deploy deploy -d qa`); no cambia imagen ni código.
 
 Rotación 2026-06-24: site key pública `6LdjHzItAAAAAOQy0lLsqMe13dEWWX75vQd6FHk2`

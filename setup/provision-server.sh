@@ -72,5 +72,5 @@ ssh -o StrictHostKeyChecking=accept-new "appuser@$SERVER_IP" "echo 'SSH OK' && d
 
 echo ""
 echo "Server ready! Next steps:"
-echo "  1. Set SERVER_IP=$SERVER_IP in your website.env"
+echo "  1. Set SERVER_IP: $SERVER_IP in the env: section of the credentials (bin/secret --edit)"
 echo "  2. Run: kamal setup -d qa"

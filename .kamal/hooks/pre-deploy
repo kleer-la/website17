@@ -21,7 +21,7 @@ ruby bin/perf-status passed "${KAMAL_VERSION}" || github=$?
 [ "${github}" -eq 0 ] && exit 0
 
 if [ "${github}" -eq 2 ]; then
-  hint="GitHub could not be asked (add GITHUB_TOKEN to website.env to check what other machines recorded)."
+  hint="GitHub could not be asked (add GITHUB_TOKEN to the env: section of the credentials to check what other machines recorded)."
 else
   hint="GitHub has no passing perf/qa status for it either."
 fi

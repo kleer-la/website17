@@ -7,19 +7,13 @@ services:
         USER_NAME: user
         USER_UID: 1000
         USER_GID: 1000
-    group_add:
-      - "${DOCKER_GID:-1001}"
-    env_file:
-      - ../website.env
     ports:
       - '4567:4567'
+    # Only the repo: no Docker socket (it amounts to root on the host) and no
+    # ~/.ssh or SSH agent (the keys stay out). Deploys run from the host
+    # (bin/deploy), git push too.
     volumes:
       - ..:/app:cached
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ~/.ssh:/home/user/.ssh
-      - ${SSH_AUTH_SOCK:-/dev/null}:/ssh-agent
-    environment:
-      - SSH_AUTH_SOCK=/ssh-agent
     command: sleep infinity
     user: user
     stdin_open: true
