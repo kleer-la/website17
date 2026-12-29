@@ -213,6 +213,7 @@ p.concepts-title {
   color: var(--c-muted);
 }
 .concepts-trail a {
+  font-size: inherit; /* the site's links bring their own size */
   color: var(--c-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
