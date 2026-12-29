@@ -3,9 +3,10 @@
 /* Resources of the "concepts" format: a map of stages and one card per */
 /* concept (views/resources/show/concepts.erb). No JavaScript: */
 /* - phone: the resource URL shows the map; a concept URL shows only its card, */
-/* with a sticky "← Volver al mapa" bar. */
+/* with a sticky bar: the trail (Recursos › the deck, back to the map) and */
+/* the card's position. */
 /* - desktop: map on the left (sticky), card or welcome on the right; the */
-/* same bar sits above the card, so the way back is a visible button. */
+/* same bar sits above the card. */
 /* Stage colors cycle through the four Kleer colors (.concepts-s1..s4), set as */
 /* --sc (text/border) and --sb (soft background) on the element. */
 /* The .demo/.toks/.bar/.legend rules style the visuals authored in a concept's */
@@ -203,18 +204,34 @@ p.concepts-title {
   justify-content: space-between;
   gap: 12px;
 }
-.concepts-topbar .back {
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-weight: 700;
+.concepts-trail {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--c-muted);
 }
-.concepts-topbar .back:hover {
-  border-color: var(--c-accent);
+.concepts-trail a {
+  color: var(--c-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.concepts-trail a:hover {
   color: var(--c-accent);
 }
+/* A long deck name ends in "…" instead of taking a second line of the bar. */
+.concepts-trail .deck {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.concepts-head .concepts-trail {
+  margin-bottom: 8px;
+}
 .concepts-topbar .pos {
+  flex: none;
   font-size: 14px;
   color: var(--c-muted);
   font-variant-numeric: tabular-nums;

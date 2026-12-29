@@ -73,7 +73,8 @@ def concept_page(base_path, slug, concept_slug, preview: false)
                   hreflang: alternates.keys,
                   alternate_paths: alternates
 
-  @json_ld = concept_json_ld(@resource, @concept)
+  @breadcrumbs = concepts_breadcrumbs(lang, partial_url, @resource, @concept)
+  @json_ld = [concept_json_ld(@resource, @concept), breadcrumb_json_ld(@breadcrumbs)]
   # Rendered as is, so whatever could run code is taken out (kleer-la/eventer#245).
   @concept_media = MediaHtmlPolicy.clean(@markdown_renderer.render(@concept.media)) unless @concept.media.empty?
   @resource.long_description = @markdown_renderer.render(@resource.long_description)
@@ -98,6 +99,20 @@ def concept_alternates(base_path, slug, lang, concept)
   other_path = "/#{RouterHelper.translate_path(base_path, other_lang)}/#{alternate_slug}/#{concept.translation_slug}"
   router.set_alternate_route(other_path)
   paths.merge(other_lang.to_sym => other_path)
+end
+
+# Kleer › Recursos › the deck › the card: one definition for the trail the
+# page shows and for its BreadcrumbList, so the two cannot drift (as in the
+# blog). The page it is closes the list, without a link. The links are the
+# published pages, preview or not: a draft has no trail worth indexing.
+def concepts_breadcrumbs(lang, partial_url, resource, concept = nil)
+  index = "/#{lang}/#{partial_url}"
+  deck = "#{index}/#{resource.slug}"
+  crumbs = [{ name: 'Kleer', path: "/#{lang}/", url: "https://www.kleer.la/#{lang}/" },
+            { name: t('resources.concepts.breadcrumb'), path: index, url: "https://www.kleer.la#{index}" }]
+  return crumbs << { name: resource.title } unless concept
+
+  crumbs << { name: resource.title, path: deck, url: "https://www.kleer.la#{deck}" } << { name: concept.name }
 end
 
 # A card's own SEO title, set in Keventer, comes first: each resource is its
@@ -185,6 +200,10 @@ def resource_page(base_path, slug, preview: false)
 
   @json_ld = resource_json_ld(@resource)
   @concepts_base = "#{base}/#{@resource.slug}"
+  if @resource.concepts?
+    @breadcrumbs = concepts_breadcrumbs(lang, partial_url, @resource)
+    @json_ld = [@json_ld, breadcrumb_json_ld(@breadcrumbs)]
+  end
 
   @resource.long_description = @markdown_renderer.render(@resource.long_description)
 

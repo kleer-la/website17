@@ -17,6 +17,11 @@
         <% if concept %>
           <p class="concepts-title"><a href="<%= base %>"><%= h @resource.title %></a></p>
         <% else %>
+          <nav class="concepts-trail" aria-label="breadcrumb">
+            <a href="<%= @breadcrumbs[1][:path] %>"><%= h @breadcrumbs[1][:name] %></a>
+            <span class="sep" aria-hidden="true">›</span>
+            <span aria-current="page"><%= h @resource.title %></span>
+          </nav>
           <h1 class="concepts-title"><%= h @resource.title %></h1>
         <% end %>
         <p class="concepts-lead"><%= h @resource.description %></p>
@@ -52,7 +57,13 @@
            next_c = @resource.next_concept(concept)
            related = @resource.related_concepts(concept) %>
         <div class="concepts-topbar">
-          <a class="back" href="<%= base %>"><%= t('resources.concepts.back_to_map') %></a>
+          <%# The trail to the card, without Kleer and without the card, whose name
+              comes right below: its last link goes back to the map. %>
+          <nav class="concepts-trail" aria-label="breadcrumb">
+            <a href="<%= @breadcrumbs[1][:path] %>"><%= h @breadcrumbs[1][:name] %></a>
+            <span class="sep" aria-hidden="true">›</span>
+            <a class="deck" href="<%= base %>"><%= h @resource.title %></a>
+          </nav>
           <span class="pos"><%= t('resources.concepts.position', position: @resource.concept_position(concept), total: @resource.concepts.size) %></span>
         </div>
         <article class="concepts-card <%= stage_class.call(stage) %>">

@@ -888,7 +888,7 @@ en:
       related: Related concepts
       previous: ← Previous
       next: Next →
-      back_to_map: ← Back to the map
+      breadcrumb: Resources
       seo_title: "%{name}: what it is and how to use it"
       position: "%{position} of %{total}"
       license: License

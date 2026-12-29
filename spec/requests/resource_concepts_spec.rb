@@ -45,6 +45,17 @@ describe 'a resource of the concepts format' do
                              /es/recursos/conceptos-de-ia/token /es/recursos/conceptos-de-ia/agente])
     end
 
+    it 'shows the trail to it and describes it as a breadcrumb list' do
+      trail = html.at_css('.concepts-head nav.concepts-trail')
+      expect(trail.css('a').map { |a| [a.text.strip, a['href']] }).to eq([%w[Recursos /es/recursos]])
+      expect(trail.at_css('[aria-current="page"]').text.strip).to eq('Conceptos de IA sin jerga')
+      crumbs = json_ld_of_type('BreadcrumbList')['itemListElement']
+      expect(crumbs.map { |c| [c['name'], c['item']] }).to eq(
+        [['Kleer', 'https://www.kleer.la/es/'], ['Recursos', 'https://www.kleer.la/es/recursos'],
+         ['Conceptos de IA sin jerga', nil]]
+      )
+    end
+
     it 'welcomes the reader with a way to the first card' do
       welcome = html.at_css('.concepts-welcome')
       expect(welcome.text).to include('Elige una pregunta del mapa')
@@ -113,12 +124,26 @@ describe 'a resource of the concepts format' do
       expect(html.at_css('.concepts-nav a.next')['href']).to eq('/es/recursos/conceptos-de-ia/agente')
     end
 
-    # On a phone and on a desktop alike: on a desktop the only way back was
-    # the title over the map, which did not read as a link.
-    it 'gives the reader the way back to the map and where they are' do
+    # The way back is the trail to the card: the deck's link goes to the map
+    # (on a phone the only way back while reading, so the bar stays at the
+    # top), and the position says where in the deck the card is.
+    it 'gives the reader the trail back to the map and where they are' do
       bar = html.at_css('.concepts-topbar')
-      expect(bar.at_css('a')['href']).to eq('/es/recursos/conceptos-de-ia')
-      expect(bar.text).to include('← Volver al mapa', '3 de 4')
+      trail = bar.css('nav.concepts-trail a').map { |a| [a.text.strip, a['href']] }
+      expect(trail).to eq([%w[Recursos /es/recursos],
+                           ['Conceptos de IA sin jerga', '/es/recursos/conceptos-de-ia']])
+      expect(bar.text).to include('3 de 4')
+      expect(bar.text).not_to include('Volver al mapa')
+    end
+
+    # The same trail as structured data, so search results show it instead
+    # of the URL; the card closes it, as the page it is.
+    it 'describes the trail as a breadcrumb list, the card last' do
+      crumbs = json_ld_of_type('BreadcrumbList')['itemListElement']
+      expect(crumbs.map { |c| [c['position'], c['name'], c['item']] }).to eq(
+        [[1, 'Kleer', 'https://www.kleer.la/es/'], [2, 'Recursos', 'https://www.kleer.la/es/recursos'],
+         [3, 'Conceptos de IA sin jerga', 'https://www.kleer.la/es/recursos/conceptos-de-ia'], [4, 'Token', nil]]
+      )
     end
 
     # The map is the way around, not part of the card: its stages are not

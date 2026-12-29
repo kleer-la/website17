@@ -545,7 +545,7 @@ es:
       related: Conceptos relacionados
       previous: ← Anterior
       next: Siguiente →
-      back_to_map: ← Volver al mapa
+      breadcrumb: Recursos
       seo_title: "%{name}: qué es y cómo usarlo"
       position: "%{position} de %{total}"
       license: Licencia
