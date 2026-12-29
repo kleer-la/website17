@@ -35,28 +35,31 @@ describe 'a resource of the concepts format' do
     it 'shows the map: every concept a real link to its page, grouped by stage' do
       expect(last_response.status).to eq(200)
       stages = html.css('.concepts-map .concepts-stage')
-      # The number and the name read apart ("1. Cómo se fabrica", not "1Cómo…").
+      # A group reads as Keventer names it: the site adds no "Etapa N" and no
+      # number, so a deck of themes is not read as a sequence. A deck that is
+      # one writes the numbering in the name.
       expect(stages.map { |s| s.at_css('h2').text.strip })
-        .to eq(['1. Cómo se fabrica', '2. Qué pasa cuando le escribís', '3. Cómo se pone a trabajar'])
+        .to eq(['Cómo se fabrica', 'Qué pasa cuando le escribís', 'Cómo se pone a trabajar'])
       links = html.css('.concepts-map a.concepts-item').map { |a| a['href'] }
       expect(links).to eq(%w[/es/recursos/conceptos-de-ia/datos /es/recursos/conceptos-de-ia/modelo
                              /es/recursos/conceptos-de-ia/token /es/recursos/conceptos-de-ia/agente])
     end
 
-    it 'welcomes the reader with a way to start at the beginning' do
+    it 'welcomes the reader with a way to the first card' do
       welcome = html.at_css('.concepts-welcome')
       expect(welcome.text).to include('Elige una pregunta del mapa')
+      expect(welcome.at_css('a').text.strip).to eq('Ir a la primera carta')
       expect(welcome.at_css('a')['href']).to eq('/es/recursos/conceptos-de-ia/datos')
     end
 
     # The welcome is the same for every deck, so it says how to move around the
-    # map, not what each card holds: an image to remember it by is in every
-    # card of one deck and in few of another. What a deck holds goes in its
-    # intro (the resource's long description).
-    it 'says how to move around the map, without promising what each card holds' do
+    # map, not what each card holds (an image to remember it by is in every card
+    # of one deck and in few of another) nor that the groups are a sequence
+    # (some decks are themes). What a deck holds goes in its intro.
+    it 'says how to move around the map, without promising what each card holds or an order' do
       welcome = html.at_css('.concepts-welcome').text
-      expect(welcome).to include('fichas relacionadas', 'en orden')
-      expect(welcome).not_to include('una imagen para recordarlo')
+      expect(welcome).to include('fichas relacionadas', 'una por una')
+      expect(welcome).not_to include('una imagen para recordarlo', 'etapa', 'principio')
     end
 
     it 'tells a phone reader to tap a question' do
@@ -88,7 +91,7 @@ describe 'a resource of the concepts format' do
     it 'shows the card: stage, name, question and every part' do
       expect(last_response.status).to eq(200)
       card = html.at_css('.concepts-card')
-      expect(card.at_css('.concepts-eyebrow').text).to include('Etapa 2', 'Qué pasa cuando le escribís')
+      expect(card.at_css('.concepts-eyebrow').text.strip).to eq('Qué pasa cuando le escribís')
       expect(card.at_css('h1').text).to eq('Token')
       expect(card.at_css('.concepts-question').text).to eq('¿Qué es un token?')
       expect(card.at_css('.concepts-definition').text).to include('La unidad en que el modelo lee y escribe.')
@@ -121,7 +124,7 @@ describe 'a resource of the concepts format' do
     it 'leaves the stages of the map out of its outline' do
       expect(html.css('.concepts-mappane h1, .concepts-mappane h2, .concepts-mappane h3')).to be_empty
       expect(html.css('.concepts-map .concepts-stage-title').map { _1.text.strip })
-        .to eq(['1. Cómo se fabrica', '2. Qué pasa cuando le escribís', '3. Cómo se pone a trabajar'])
+        .to eq(['Cómo se fabrica', 'Qué pasa cuando le escribís', 'Cómo se pone a trabajar'])
     end
 
     it 'marks the concept as the one open in the map' do

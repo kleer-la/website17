@@ -32,7 +32,7 @@
         <% stage_tag = concept ? 'p' : 'h2' %>
         <% stages.each do |stage| %>
           <section class="concepts-stage <%= stage_class.call(stage) %>">
-            <<%= stage_tag %> class="concepts-stage-title"><span class="n"><%= stage.number %></span><span class="visually-hidden">. </span><%= h stage.name %></<%= stage_tag %>>
+            <<%= stage_tag %> class="concepts-stage-title"><%= h stage.name %></<%= stage_tag %>>
             <% stage.concepts.each do |c| %>
               <% current = concept && c.slug == concept.slug %>
               <a class="concepts-item<%= ' on' if current %>" href="<%= base %>/<%= c.slug %>"<%= ' aria-current="page"' if current %>>
@@ -58,7 +58,7 @@
         <article class="concepts-card <%= stage_class.call(stage) %>">
           <div class="concepts-inner">
             <div>
-              <div class="concepts-eyebrow"><%= t('resources.concepts.stage', number: stage.number) %> · <%= h stage.name %></div>
+              <div class="concepts-eyebrow"><%= h stage.name %></div>
               <h1><%= h concept.name %></h1>
               <% unless concept.question.empty? %><p class="concepts-question"><%= h concept.question %></p><% end %>
             </div>

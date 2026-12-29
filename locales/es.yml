@@ -537,9 +537,8 @@ es:
       welcome_eyebrow: Cómo se usa
       welcome_title: Elige una pregunta del mapa
       welcome_text: Cada ficha responde una de las preguntas del mapa y se lee en un minuto.
-      welcome_text_2: Puedes saltar entre fichas relacionadas o leerlas todas en orden, de la primera etapa a la última.
-      start: Empezar por el principio
-      stage: Etapa %{number}
+      welcome_text_2: Puedes saltar entre fichas relacionadas o recorrerlas una por una.
+      start: Ir a la primera carta
       analogy: Una imagen para recordarlo
       misconception: El malentendido
       practice: Qué cambia en la práctica
