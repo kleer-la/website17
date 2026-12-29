@@ -267,6 +267,40 @@ describe 'a resource of the concepts format' do
     end
   end
 
+  # A card paired in Keventer with its translation links to it: both pages are
+  # the same card for Google, and the language switch lands on the card, not on
+  # the map of the other language (#480).
+  describe 'a concept page with its translation' do
+    let(:doc) do
+      data = JSON.parse(File.read('./spec/fixtures/resource_concepts.json'))
+      data.merge!('title_en' => 'AI concepts', 'slug_en' => 'ai-concepts')
+      data['concepts'].find { |c| c['slug'] == 'token' }['translation_slug'] = 'token-en'
+      data
+    end
+
+    before { get '/es/recursos/conceptos-de-ia/token' }
+
+    it 'declares both languages, each at its own card, and Spanish as x-default' do
+      own = 'https://www.kleer.la/es/recursos/conceptos-de-ia/token'
+
+      expect(html.at_css('link[rel="alternate"][hreflang="es"]')['href']).to eq(own)
+      expect(html.at_css('link[rel="alternate"][hreflang="en"]')['href'])
+        .to eq('https://www.kleer.la/en/resources/ai-concepts/token-en')
+      expect(html.at_css('link[rel="alternate"][hreflang="x-default"]')['href']).to eq(own)
+    end
+
+    it 'switches language to the translated card' do
+      expect(html.at_css('a.language-switcher')['href']).to end_with('/en/resources/ai-concepts/token-en')
+    end
+
+    it 'keeps to its own language a card with no translation' do
+      get '/es/recursos/conceptos-de-ia/datos'
+
+      expect(html.at_css('link[rel="alternate"][hreflang="en"]')).to be_nil
+      expect(html.at_css('a.language-switcher')['href']).to end_with('/en/resources/ai-concepts')
+    end
+  end
+
   it 'answers 404 for a concept the resource does not have' do
     get '/es/recursos/conceptos-de-ia/nada'
 

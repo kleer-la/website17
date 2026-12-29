@@ -9,7 +9,7 @@ require './lib/image_url_helper'
 # from the listing, only slug, lang and updated_at.
 class Concept
   FIELDS = %w[slug lang name question stage definition analogy misconception correction practice media
-              seo_title seo_description updated_at].freeze
+              seo_title seo_description translation_slug updated_at].freeze
   attr_reader(*FIELDS, :position, :related_slugs)
 
   def initialize(doc)
@@ -111,6 +111,7 @@ class Resource
                 :author_trainers, :translator_trainers, :illustrator_trainers,
                 :fb_share, :tw_share, :li_share, :kleer_share_url, :recommended,
                 :created_at, :updated_at, :concepts, :published, :redirect_url, :license, :license_url,
+                :alternate_slug,
                 *LOCALIZED_FIELDS
 
   def initialize(doc, lang)
@@ -120,6 +121,7 @@ class Resource
     # (kleer-la/eventer#227); without it, or when equal, it is the Spanish one.
     @slug = (lang.to_s == 'en' && doc['slug_en'].to_s.strip != '' ? doc['slug_en'] : doc['slug'])
     @lang = lang
+    @alternate_slug = alternate_slug_in(doc, lang.to_s == 'en' ? 'es' : 'en')
     @downloadable = AppHelper.boolean_value(doc['downloadable'])
     @assessment_id = doc.dig('assessment', 'id')
     # The API also returns unpublished resources (the preview needs them); one
@@ -230,6 +232,14 @@ class Resource
     return if list == []
 
     list.join(', ')
+  end
+
+  # The slug of the resource in the other language, nil when it is not
+  # translated: an empty title is how the API says so.
+  def alternate_slug_in(doc, other_lang)
+    return nil if doc["title_#{other_lang}"].to_s.strip.empty?
+
+    other_lang == 'en' && doc['slug_en'].to_s.strip != '' ? doc['slug_en'] : doc['slug']
   end
 
   def init_concepts(doc)

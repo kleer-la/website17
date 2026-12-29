@@ -64,16 +64,14 @@ def concept_page(base_path, slug, concept_slug, preview: false)
   halt 404 if @concept.nil?
 
   @concepts_base = "#{base}/#{@resource.slug}"
-  # Without the language: the metatags put it in front (#436).
-  concept_path = "/#{partial_url}/#{@resource.slug}/#{@concept.slug}"
-  RouterHelper.instance.set_alternate_route_with_fallback(base_path, slug, lang, Resource)
+  alternates = concept_alternates(base_path, slug, lang, @concept)
 
   @meta_tags.set! title: concept_title(@concept),
                   description: concept_description(@resource, @concept),
                   canonical: "#{t('meta_tag.resources.canonical')}/#{@resource.slug}/#{@concept.slug}",
                   image: @resource.cover,
-                  hreflang: [lang.to_sym],
-                  alternate_paths: { lang.to_sym => concept_path }
+                  hreflang: alternates.keys,
+                  alternate_paths: alternates
 
   @json_ld = concept_json_ld(@resource, @concept)
   # Rendered as is, so whatever could run code is taken out (kleer-la/eventer#245).
@@ -84,6 +82,22 @@ def concept_page(base_path, slug, concept_slug, preview: false)
   render_page :'resources/show/show'
 rescue ResourceNotFoundError
   halt 404
+end
+
+# The languages a card can be read in: its own, and the other one when
+# Keventer pairs it with its translation and the resource is translated (#480).
+# The language switch goes to that card; without one, to the map of the other
+# language. Paths go without the language: the metatags put it in front (#436).
+def concept_alternates(base_path, slug, lang, concept)
+  router = RouterHelper.instance
+  alternate_slug = router.set_alternate_route_with_fallback(base_path, slug, lang, Resource)
+  paths = { lang.to_sym => "/#{RouterHelper.translate_path(base_path, lang)}/#{@resource.slug}/#{concept.slug}" }
+  return paths if alternate_slug.nil? || concept.translation_slug.empty?
+
+  other_lang = lang == 'es' ? 'en' : 'es'
+  other_path = "/#{RouterHelper.translate_path(base_path, other_lang)}/#{alternate_slug}/#{concept.translation_slug}"
+  router.set_alternate_route(other_path)
+  paths.merge(other_lang.to_sym => other_path)
 end
 
 # A card's own SEO title, set in Keventer, comes first: each resource is its

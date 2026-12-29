@@ -24,6 +24,11 @@ STATIC_PAGES = {
   '/novedades' => { es: '/novedades' }
 }.freeze
 
+# Where a resource is read in a language, nil when it has no slug there.
+def resource_path_in(lang, slug)
+  "/#{lang}/#{lang == 'en' ? 'resources' : 'recursos'}/#{slug}" if slug
+end
+
 def add_url(xml, path:, changefreq: 'weekly', priority: '0.7', lastmod: nil, hreflang: nil)
   xml.url do
     xml.loc "#{BASE_URL}#{path}"
@@ -132,20 +137,27 @@ get '/sitemap.xml' do
           path_prefix = lang == 'en' ? 'resources' : 'recursos'
           resource_path = "/#{lang}/#{path_prefix}/#{resource.slug}"
           lastmod = resource.updated_at.to_s.split('T').first
+          # Translated, it declares both languages, as its page does (#480).
+          other_lang = lang == 'en' ? 'es' : 'en'
+          other_path = resource_path_in(other_lang, resource.alternate_slug)
+          pair = other_path ? { other_lang => other_path } : {}
           add_url(xml, path: resource_path,
                        changefreq: 'monthly', priority: '0.6',
                        lastmod: lastmod.to_s.empty? ? nil : lastmod,
-                       hreflang: { lang => resource_path })
+                       hreflang: { lang => resource_path }.merge(pair))
 
           # The listing brings, for a concepts resource, each concept's slug,
-          # language and date — the resource keeps those of its language.
+          # language, translation and date — the resource keeps those of its
+          # language. A card paired with its translation declares both.
           resource.concepts.each do |concept|
             concept_path = "#{resource_path}/#{concept.slug}"
             concept_lastmod = concept.updated_at.split('T').first.to_s
+            translated = other_path && !concept.translation_slug.empty?
             add_url(xml, path: concept_path,
                          changefreq: 'monthly', priority: '0.6',
                          lastmod: concept_lastmod.empty? ? nil : concept_lastmod,
-                         hreflang: { lang => concept_path })
+                         hreflang: { lang => concept_path }
+                           .merge(translated ? { other_lang => "#{other_path}/#{concept.translation_slug}" } : {}))
           end
         end
       end

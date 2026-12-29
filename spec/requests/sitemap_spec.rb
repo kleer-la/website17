@@ -417,6 +417,57 @@ describe 'GET /sitemap.xml' do
     end
   end
 
+  # A card paired with its translation declares both languages, each at its own
+  # card, and so does the map of a resource that has both (#480).
+  describe 'translated concepts resources' do
+    before do
+      allow(Resource).to receive(:create_list_keventer).and_call_original
+      Resource.create_list_null([
+                                  {
+                                    'id' => 2, 'slug' => 'conceptos-de-ia', 'slug_en' => 'ai-concepts',
+                                    'format' => 'concepts',
+                                    'title_es' => 'Conceptos de IA', 'title_en' => 'AI concepts',
+                                    'concepts' => [
+                                      { 'slug' => 'agente', 'lang' => 'es', 'translation_slug' => 'agent' },
+                                      { 'slug' => 'agent', 'lang' => 'en', 'translation_slug' => 'agente' },
+                                      { 'slug' => 'token', 'lang' => 'es' }
+                                    ]
+                                  }
+                                ])
+    end
+
+    after do
+      Resource.instance_variable_set(:@next_null, false)
+    end
+
+    def links_of(loc)
+      doc = sitemap_xml
+      doc.remove_namespaces!
+      doc.xpath('//url').find { |u| u.at_xpath('loc').text == loc }
+         .xpath('link').to_h { |l| [l['hreflang'], l['href']] }
+    end
+
+    it 'pairs each card with its translation, both ways' do
+      get '/sitemap.xml'
+
+      pair = { 'es' => 'https://www.kleer.la/es/recursos/conceptos-de-ia/agente',
+               'en' => 'https://www.kleer.la/en/resources/ai-concepts/agent' }
+      expect(links_of(pair['es'])).to eq(pair)
+      expect(links_of(pair['en'])).to eq(pair)
+      expect(links_of('https://www.kleer.la/es/recursos/conceptos-de-ia/token'))
+        .to eq('es' => 'https://www.kleer.la/es/recursos/conceptos-de-ia/token')
+    end
+
+    it 'pairs the map of the resource with its translation' do
+      get '/sitemap.xml'
+
+      pair = { 'es' => 'https://www.kleer.la/es/recursos/conceptos-de-ia',
+               'en' => 'https://www.kleer.la/en/resources/ai-concepts' }
+      expect(links_of(pair['es'])).to eq(pair)
+      expect(links_of(pair['en'])).to eq(pair)
+    end
+  end
+
   describe 'training programs' do
     let(:program) do
       p = ServiceAreaV3.new
