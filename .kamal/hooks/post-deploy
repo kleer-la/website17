@@ -1,4 +1,5 @@
-#!/usr/bin/env bash
+#!/bin/sh
+# POSIX sh: Kamal's image, where bin/deploy runs the hooks, has no bash.
 # After a QA deploy, run the performance specs (one Lighthouse run per page,
 # production as the baseline) and record the result, which lets pre-deploy
 # send the commit to production. The log stays in tmp/perf.
@@ -8,7 +9,7 @@
 # from any machine can read. GitHub needs GITHUB_TOKEN in the credentials
 # (bin/deploy passes it); without it, or if GitHub cannot be reached, only this
 # machine knows.
-set -euo pipefail
+set -eu
 
 [ "${KAMAL_DESTINATION:-}" = "qa" ] || exit 0
 
@@ -29,7 +30,13 @@ tell_github() {
   fi
 }
 
-if run 2>&1 | tee "${log}" >&2; then
+# The output goes to the terminal as it comes; the result, through a file
+# (without pipefail, the pipeline's status is tee's).
+result=$(mktemp)
+{ if run; then echo 0 >"${result}"; else echo 1 >"${result}"; fi; } 2>&1 | tee "${log}" >&2
+passed=$(cat "${result}")
+rm -f "${result}"
+if [ "${passed}" = 0 ]; then
   touch "${passed_dir}/${KAMAL_VERSION}"
   tell_github success
   echo "post-deploy: ${KAMAL_VERSION} passed; it can go to production." >&2

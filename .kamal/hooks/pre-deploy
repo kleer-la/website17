@@ -1,10 +1,11 @@
-#!/usr/bin/env bash
+#!/bin/sh
+# POSIX sh: Kamal's image, where bin/deploy runs the hooks, has no bash.
 # Production only goes out with a commit that passed the performance specs
 # in QA (see post-deploy). It counts as passed when this machine recorded it,
 # or when GitHub has a perf/qa success status for it (a QA deploy from any
 # machine with GITHUB_TOKEN sets one). SKIP_PERF=1 skips the check, for
 # emergencies.
-set -euo pipefail
+set -eu
 
 [ "${KAMAL_DESTINATION:-}" = "qa" ] && exit 0
 
