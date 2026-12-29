@@ -533,11 +533,11 @@ es:
       start_assessment: Comenzar evaluación
     concepts:
       map_label: Mapa de conceptos
-      howto: Toca la pregunta que te hiciste para leer la ficha.
+      howto: Toca la pregunta que te hiciste para leer la carta.
       welcome_eyebrow: Cómo se usa
       welcome_title: Elige una pregunta del mapa
-      welcome_text: Cada ficha responde una de las preguntas del mapa y se lee en un minuto.
-      welcome_text_2: Puedes saltar entre fichas relacionadas o recorrerlas una por una.
+      welcome_text: Cada carta responde una de las preguntas del mapa y se lee en un minuto.
+      welcome_text_2: Puedes saltar entre cartas relacionadas o recorrerlas una por una.
       start: Ir a la primera carta
       analogy: Una imagen para recordarlo
       misconception: El malentendido

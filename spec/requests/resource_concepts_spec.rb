@@ -58,8 +58,10 @@ describe 'a resource of the concepts format' do
     # (some decks are themes). What a deck holds goes in its intro.
     it 'says how to move around the map, without promising what each card holds or an order' do
       welcome = html.at_css('.concepts-welcome').text
-      expect(welcome).to include('fichas relacionadas', 'una por una')
+      expect(welcome).to include('cartas relacionadas', 'una por una')
       expect(welcome).not_to include('una imagen para recordarlo', 'etapa', 'principio')
+      # One word for the card, the one the decks use: not "ficha" here and "carta" there.
+      expect(welcome).not_to include('ficha')
     end
 
     it 'tells a phone reader to tap a question' do
