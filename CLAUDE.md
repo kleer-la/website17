@@ -63,7 +63,7 @@ docker exec devcontainer-website17-1 bash -lc 'cd /app && bundle exec rake "perf
 ```
 
 ### Deployment
-`bin/deploy` runs on the **host**, not in the devcontainer (which mounts only the repo: no Docker socket, no `~/.ssh`). It runs Kamal in its official image (the version in `Gemfile.lock`) as the host user, with the repo, the Docker socket and `~/.ssh` mounted. Secrets live in the `env:` section of the encrypted `config/credentials.yml.enc`; `.kamal/secrets-common` reads them with `bin/secret NAME`, which needs `config/master.key` (not in git; edit them in the devcontainer with `EDITOR=vi bin/secret --edit`). Kamal builds from a git clone at HEAD: **commit first**, because uncommitted changes never ship and an unchanged SHA silently reuses the previous image.
+`bin/deploy` runs on the **host**, not in the devcontainer (which mounts only the repo: no Docker socket, no `~/.ssh`). It runs Kamal in its official image (the version in `Gemfile.lock`) as the host user, with the repo, the Docker socket and `~/.ssh` mounted. Secrets live in the `env:` section of the encrypted `config/credentials.yml.enc`; `.kamal/secrets-common` reads them with `bin/secret NAME`, which needs `config/master.key` (not in git; `bin/secret --edit` changes them: see its header for running it from the host, since the devcontainer has no editor). Kamal builds from a git clone at HEAD: **commit first**, because uncommitted changes never ship and an unchanged SHA silently reuses the previous image.
 ```bash
 bin/deploy deploy -d qa       # QA (qa.kleer.la); check it before production
 bin/deploy deploy             # production (www.kleer.la)

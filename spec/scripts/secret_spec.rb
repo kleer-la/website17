@@ -58,10 +58,10 @@ RSpec.describe 'bin/secret' do
 
   it 'edits the credentials with --edit, in EDITOR, re-encrypting them' do
     editor = root.join('editor')
-    editor.write("#!/bin/sh\nsed -i 's/cred-a/changed/' \"$1\"\n")
+    editor.write("#!/bin/sh\nsed -i \"s/cred-a/$1/\" \"$2\"\n")
     editor.chmod(0o755)
 
-    _, err, status = Open3.capture3({ 'EDITOR' => editor.to_s }, root.join('bin/secret').to_s, '--edit')
+    _, err, status = Open3.capture3({ 'EDITOR' => "#{editor} changed" }, root.join('bin/secret').to_s, '--edit')
 
     expect([err, status.success?]).to eq(['', true])
     expect(run_secret('A').first).to eq("changed\n")
