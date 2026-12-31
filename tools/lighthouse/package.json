@@ -3,6 +3,6 @@
   "private": true,
   "description": "Lighthouse for the performance specs (spec/performance), installed in the devcontainer image.",
   "dependencies": {
-    "lighthouse": "13.6.0"
+    "lighthouse": "13.9.1"
   }
 }
